@@ -146,6 +146,12 @@
   .vol { display:flex; align-items:center; gap:10px; justify-content:flex-end; color:var(--muted); }
   .vol svg { width:20px; height:20px; }
   .vol input { width:110px; flex:none; }
+  .vol button.volbtn { display:grid; place-items:center; width:30px; height:30px; padding:0; border:none; border-radius:10px;
+                        background:none; color:inherit; cursor:pointer; flex:none; }
+  .vol button.volbtn svg { width:20px; height:20px; fill:currentColor; display:block; }
+  .vol button.volbtn:hover { background:rgba(255,255,255,.08); }
+  .vol button.volbtn:focus-visible { outline:2px solid var(--accent, #6c8cff); outline-offset:2px; }
+  .vol #volLabel { font-size:11.5px; min-width:34px; text-align:right; font-variant-numeric:tabular-nums; }
 
   input[type=range] { -webkit-appearance:none; appearance:none; flex:1; height:5px; border-radius:99px; outline:none; cursor:pointer;
     background:linear-gradient(90deg, #fff var(--p,0%), rgba(255,255,255,.2) var(--p,0%)); transition:height .2s; }
@@ -265,7 +271,8 @@
     .progress { width:auto; flex:1; min-width:0; gap:6px; }
     .progress span { min-width:30px; }
     .btns { gap:6px; flex-shrink:0; }
-    .vol { display:none; }
+    .vol { justify-content:center; gap:8px; padding-top:2px; }
+    .vol input { width:auto; flex:1; max-width:220px; }
     .now .art { width:46px; height:46px; border-radius:12px; }
     .pb { opacity:1; transform:none; width:40px; height:40px; }
     .card:hover { transform:none; }
@@ -319,8 +326,9 @@
     </div>
   </div>
   <div class="vol">
-    <svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 4V5L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>
-    <input type="range" id="vol" min="0" max="1" step="0.01" value="0.8">
+    <button type="button" class="volbtn" id="muteBtn" aria-label="Bisukan" aria-pressed="false"></button>
+    <input type="range" id="vol" min="0" max="1" step="0.01" value="0.8" aria-label="Volume">
+    <span id="volLabel">80%</span>
   </div>
 </div>
 
@@ -596,8 +604,52 @@ $("seek").addEventListener("input", (e) => {
   setFill(e.target);
   if (audio.duration) audio.currentTime = (e.target.value / 100) * audio.duration;
 });
-$("vol").addEventListener("input", (e) => { audio.volume = e.target.value; setFill(e.target); });
-audio.volume = 0.8; setFill($("vol")); setFill($("seek"));
+// ================= Volume (slider + mute + tersimpan) =================
+const VOL_KEY = APP_NAME + "-volume";
+const ICON_VOL_ON = '<svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 4V5L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>';
+const ICON_VOL_OFF = '<svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 4V5L7 9H3zm13.9 3 2.6-2.6-1.4-1.4-2.6 2.6-2.6-2.6-1.4 1.4 2.6 2.6-2.6 2.6 1.4 1.4 2.6-2.6 2.6 2.6 1.4-1.4-2.6-2.6z"/></svg>';
+
+function volLoad() {
+  try {
+    const v = parseFloat(localStorage.getItem(VOL_KEY));
+    return isNaN(v) ? null : Math.min(1, Math.max(0, v));
+  } catch { return null; }
+}
+function volSave(v) { try { localStorage.setItem(VOL_KEY, String(v)); } catch {} }
+
+let lastVol = 0.8; // volume terakhir yang tidak nol, untuk "nyalakan lagi"
+
+function syncVolumeUI() {
+  const v = Math.min(1, Math.max(0, audio.volume));
+  const muted = v === 0;
+  $("vol").value = v;
+  setFill($("vol"));
+  $("volLabel").textContent = Math.round(v * 100) + "%";
+  const btn = $("muteBtn");
+  btn.innerHTML = muted ? ICON_VOL_OFF : ICON_VOL_ON;
+  btn.setAttribute("aria-pressed", muted ? "true" : "false");
+  btn.setAttribute("aria-label", muted ? "Nyalakan suara" : "Bisukan");
+}
+
+function applyVolume(v, save = true) {
+  v = Math.min(1, Math.max(0, Number(v) || 0));
+  audio.muted = false;
+  audio.volume = v;
+  if (v > 0) lastVol = v;
+  if (save) volSave(v);
+  syncVolumeUI();
+}
+
+$("vol").addEventListener("input", (e) => applyVolume(parseFloat(e.target.value)));
+$("muteBtn").addEventListener("click", () => {
+  if (audio.volume === 0) applyVolume(lastVol || 0.8);
+  else applyVolume(0);
+});
+// Kontrol media / keyboard bawaan HP kadang mengubah volume audio langsung
+audio.addEventListener("volumechange", () => syncVolumeUI());
+
+applyVolume(volLoad() ?? 0.8, false);
+setFill($("seek"));
 
 // ================= Halaman =================
 async function showHome() {
