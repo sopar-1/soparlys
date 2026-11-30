@@ -758,34 +758,339 @@ function saveBlob(blob, name) {
   setTimeout(function () { URL.revokeObjectURL(obj); }, 120000);
 }
 
+// ---------- Unduh MP4 langsung di browser (tanpa backend Python) ----------
+const MP4_W = 720, MP4_H = 1280, MP4_FPS = 8;
+const MP4_CDNS = [
+  "vendor/mp4-muxer.min.js",
+  "https://cdn.jsdelivr.net/npm/mp4-muxer@5.2.1/build/mp4-muxer.min.js",
+  "https://unpkg.com/mp4-muxer@5.2.1/build/mp4-muxer.min.js"
+];
+let muxerPromise = null;
+function loadMp4Muxer() {
+  if (window.Mp4Muxer) return Promise.resolve(window.Mp4Muxer);
+  if (muxerPromise) return muxerPromise;
+  muxerPromise = new Promise(function (resolve, reject) {
+    (function next(i) {
+      if (i >= MP4_CDNS.length) { reject(new Error("pustaka MP4 gagal dimuat (periksa koneksi)")); return; }
+      const s = document.createElement("script");
+      s.src = MP4_CDNS[i]; s.async = true;
+      s.onload = function () { if (window.Mp4Muxer) resolve(window.Mp4Muxer); else { s.remove(); next(i + 1); } };
+      s.onerror = function () { s.remove(); next(i + 1); };
+      document.head.appendChild(s);
+    })(0);
+  });
+  muxerPromise.catch(function () { muxerPromise = null; });
+  return muxerPromise;
+}
+function mp4Tick(ms) { return new Promise(function (r) { setTimeout(r, ms || 0); }); }
+
+function cRound(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  if (ctx.roundRect) { ctx.roundRect(x, y, w, h, r); return; }
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+function cFit(ctx, text, maxW) {
+  text = String(text == null ? "" : text);
+  if (ctx.measureText(text).width <= maxW) return text;
+  let s = text;
+  while (s.length > 1 && ctx.measureText(s + "\u2026").width > maxW) s = s.slice(0, -1);
+  return s + "\u2026";
+}
+function cWrap(ctx, text, maxW, maxLines) {
+  const words = String(text == null ? "" : text).split(/\s+/).filter(Boolean);
+  if (!words.length) return [""];
+  const out = []; let cur = "";
+  words.forEach(function (w) {
+    const t = (cur + " " + w).trim();
+    if (ctx.measureText(t).width <= maxW || !cur) cur = t;
+    else { out.push(cur); cur = w; }
+  });
+  if (cur) out.push(cur);
+  if (maxLines && out.length > maxLines) {
+    out.length = maxLines;
+    out[maxLines - 1] = cFit(ctx, out[maxLines - 1], maxW);
+  }
+  return out;
+}
+async function mp4Cover(url) {
+  if (!url) return null;
+  try {
+    const r = await fetch(url, { mode: "cors" });
+    if (!r.ok) return null;
+    return await createImageBitmap(await r.blob());
+  } catch (e) { return null; }
+}
+function mp4Base(cover, title, artist) {
+  const cv = document.createElement("canvas");
+  cv.width = MP4_W; cv.height = MP4_H;
+  const x = cv.getContext("2d");
+  x.fillStyle = "#0b0d15"; x.fillRect(0, 0, MP4_W, MP4_H);
+  if (cover) {
+    try {
+      x.save();
+      x.filter = "blur(24px) saturate(1.15)";
+      const r = Math.max(MP4_W / cover.width, MP4_H / cover.height) * 1.15;
+      const w = cover.width * r, h = cover.height * r;
+      x.drawImage(cover, (MP4_W - w) / 2, (MP4_H - h) / 2, w, h);
+      x.restore();
+    } catch (e) { x.restore && x.restore(); }
+  }
+  const g = x.createLinearGradient(0, 0, 0, MP4_H);
+  g.addColorStop(0, "rgba(6,8,14,0.28)");
+  g.addColorStop(0.5, "rgba(6,8,14,0.55)");
+  g.addColorStop(1, "rgba(3,4,8,0.95)");
+  x.fillStyle = g; x.fillRect(0, 0, MP4_W, MP4_H);
+  const rg = x.createRadialGradient(MP4_W / 2, 130, 30, MP4_W / 2, 130, 540);
+  rg.addColorStop(0, "rgba(30,215,96,0.20)");
+  rg.addColorStop(1, "rgba(30,215,96,0)");
+  x.fillStyle = rg; x.fillRect(0, 0, MP4_W, 720);
+
+  const S = 512, sx = (MP4_W - S) / 2, sy = 168;
+  x.save(); cRound(x, sx, sy, S, S, 34); x.clip();
+  if (cover) x.drawImage(cover, sx, sy, S, S);
+  else { x.fillStyle = "#161c28"; x.fillRect(sx, sy, S, S); }
+  x.restore();
+  x.strokeStyle = "rgba(255,255,255,0.13)"; x.lineWidth = 2;
+  cRound(x, sx, sy, S, S, 34); x.stroke();
+
+  x.textAlign = "center";
+  x.fillStyle = "#f4f6fb"; x.font = "bold 40px sans-serif";
+  const tl = cWrap(x, title || "Lagu", MP4_W - 130, 2);
+  let ty = sy + S + 82;
+  tl.forEach(function (l) { x.fillText(l, MP4_W / 2, ty); ty += 48; });
+  x.fillStyle = "#b2b8c8"; x.font = "26px sans-serif";
+  x.fillText(cFit(x, artist || "", MP4_W - 160), MP4_W / 2, ty + 8);
+
+  x.strokeStyle = "rgba(255,255,255,0.10)"; x.lineWidth = 2;
+  x.beginPath(); x.moveTo(120, 902); x.lineTo(MP4_W - 120, 902); x.stroke();
+  return cv;
+}
+function mp4Active(lines, time) {
+  if (!lines || !lines.length) return -1;
+  let a = -1;
+  for (let i = 0; i < lines.length; i++) { if (lines[i].t <= time + 0.15) a = i; else break; }
+  return a;
+}
+function mp4DrawFrame(ctx, base, lines, active, time, dur) {
+  ctx.drawImage(base, 0, 0);
+  ctx.textAlign = "center";
+  const CY = 1032;
+  if (lines && lines.length) {
+    for (let k = 1; k >= -1; k--) {
+      const i = active + k;
+      if (i < 0 || i >= lines.length) continue;
+      const txt = lines[i].text || "\u266a";
+      if (k === 0) {
+        ctx.font = "bold 37px sans-serif"; ctx.fillStyle = "#1ed760";
+        const l = cWrap(ctx, txt, MP4_W - 130, 2);
+        l.forEach(function (s, n) { ctx.fillText(s, MP4_W / 2, CY + n * 46); });
+      } else if (k === -1) {
+        ctx.font = "25px sans-serif"; ctx.fillStyle = "rgba(186,192,208,0.55)";
+        ctx.fillText(cFit(ctx, txt, MP4_W - 170), MP4_W / 2, CY - 62);
+      } else {
+        ctx.font = "25px sans-serif"; ctx.fillStyle = "rgba(186,192,208,0.55)";
+        ctx.fillText(cFit(ctx, txt, MP4_W - 170), MP4_W / 2, CY + 68);
+      }
+    }
+  } else {
+    ctx.font = "30px sans-serif"; ctx.fillStyle = "rgba(186,192,208,0.6)";
+    ctx.fillText("\u266a", MP4_W / 2, CY);
+  }
+  const bw = MP4_W - 180, bx = 90, by = MP4_H - 96;
+  ctx.fillStyle = "rgba(255,255,255,0.16)";
+  cRound(ctx, bx, by, bw, 7, 4); ctx.fill();
+  const p = dur > 0 ? Math.max(0, Math.min(1, time / dur)) : 0;
+  if (p > 0.002) {
+    ctx.fillStyle = "#1ed760";
+    cRound(ctx, bx, by, Math.max(7, bw * p), 7, 4); ctx.fill();
+  }
+}
+async function mp4PickVideo() {
+  if (!("VideoEncoder" in window)) return null;
+  const cands = [
+    { codec: "avc1.42001F", mux: "avc" },
+    { codec: "avc1.42E01F", mux: "avc" },
+    { codec: "avc1.4D401F", mux: "avc" },
+    { codec: "avc1.640028", mux: "avc" },
+    { codec: "vp09.00.10.08", mux: "vp9" }
+  ];
+  for (let i = 0; i < cands.length; i++) {
+    try {
+      const s = await VideoEncoder.isConfigSupported({
+        codec: cands[i].codec, width: MP4_W, height: MP4_H,
+        bitrate: 1200000, framerate: MP4_FPS
+      });
+      if (s && s.supported) return cands[i];
+    } catch (e) {}
+  }
+  return null;
+}
+async function mp4PickAudio(sr) {
+  if (!("AudioEncoder" in window)) return null;
+  const cands = [
+    { codec: "mp4a.40.2", mux: "aac" },
+    { codec: "opus", mux: "opus" }
+  ];
+  for (let i = 0; i < cands.length; i++) {
+    try {
+      const s = await AudioEncoder.isConfigSupported({
+        codec: cands[i].codec, sampleRate: sr, numberOfChannels: 2, bitrate: 128000
+      });
+      if (s && s.supported) return cands[i];
+    } catch (e) {}
+  }
+  return null;
+}
+async function mp4BuildBlob(t, hooks) {
+  const Lib = await loadMp4Muxer();
+  if (!("VideoEncoder" in window)) throw new Error("browser ini belum mendukung pembuatan video (WebCodecs). Pakai MP3.");
+  const vc = await mp4PickVideo();
+  if (!vc) throw new Error("encoder video tidak tersedia di browser ini. Pakai MP3.");
+
+  hooks.say("Mengunduh audio\u2026", 4);
+  const r = await t.resolve();
+  const res = await fetch(r.url, { mode: "cors" });
+  if (!res.ok) throw new Error("audio HTTP " + res.status);
+  const ab = await res.blob();
+  if (!ab.size) throw new Error("file audio kosong");
+
+  hooks.say("Menyiapkan audio\u2026", 10);
+  const AC = window.AudioContext || window.webkitAudioContext;
+  const ac = new AC();
+  const buf = await ac.decodeAudioData(await ab.arrayBuffer());
+  try { await ac.close(); } catch (e) {}
+  const dur = buf.duration;
+  if (!dur || !isFinite(dur)) throw new Error("durasi audio tidak terbaca");
+
+  const sr = buf.sampleRate, ch = Math.min(2, buf.numberOfChannels);
+  const acodec = await mp4PickAudio(sr);
+  if (!acodec) throw new Error("encoder audio tidak tersedia di browser ini. Pakai MP3.");
+
+  const muxer = new Lib.Muxer({
+    target: new Lib.ArrayBufferTarget(),
+    video: { codec: vc.mux, width: MP4_W, height: MP4_H, frameRate: MP4_FPS },
+    audio: { codec: acodec.mux, sampleRate: sr, numberOfChannels: ch },
+    firstTimestampBehavior: "offset",
+    fastStart: "in-memory"
+  });
+
+  let encErr = null;
+  const aenc = new AudioEncoder({
+    output: function (c, m) { try { muxer.addAudioChunk(c, m); } catch (e) { encErr = e; } },
+    error: function (e) { encErr = e; }
+  });
+  aenc.configure({ codec: acodec.codec, sampleRate: sr, numberOfChannels: ch, bitrate: 128000 });
+
+  hooks.say("Menyandikan audio\u2026", 14);
+  const CH = 4096, total = buf.length;
+  let planar = true;
+  for (let off = 0; off < total; off += CH) {
+    if (encErr) throw encErr;
+    const n = Math.min(CH, total - off);
+    let data;
+    if (planar) {
+      data = new Float32Array(n * ch);
+      for (let c = 0; c < ch; c++) data.set(buf.getChannelData(Math.min(c, buf.numberOfChannels - 1)).subarray(off, off + n), c * n);
+    } else {
+      data = new Float32Array(n * ch);
+      for (let c = 0; c < ch; c++) {
+        const src = buf.getChannelData(Math.min(c, buf.numberOfChannels - 1));
+        for (let i = 0; i < n; i++) data[i * ch + c] = src[off + i];
+      }
+    }
+    let ad;
+    try {
+      ad = new AudioData({
+        format: planar ? "f32-planar" : "f32",
+        sampleRate: sr, numberOfFrames: n, numberOfChannels: ch,
+        timestamp: Math.round(off / sr * 1e6), data: data
+      });
+    } catch (e) {
+      if (!planar) throw e;
+      planar = false; off -= CH; continue;
+    }
+    aenc.encode(ad); ad.close();
+    while (aenc.encodeQueueSize > 14) await mp4Tick();
+    if ((off / CH) % 24 === 0) { await mp4Tick(); }
+  }
+  await aenc.flush(); aenc.close();
+  if (encErr) throw encErr;
+
+  hooks.say("Menyiapkan lirik\u2026", 24);
+  let lines = null;
+  try {
+    const data = await fetchLyrics(t);
+    if (data && data.synced && data.synced.length) lines = data.synced;
+    else if (data && data.plain) {
+      const rows = String(data.plain).split(/\r?\n/).map(function (s) { return s.trim(); }).filter(Boolean);
+      if (rows.length) {
+        const step = Math.max(2.2, (dur - 4) / Math.max(1, rows.length));
+        lines = rows.map(function (s, i) { return { t: 2 + i * step, text: s }; });
+      }
+    }
+  } catch (e) {}
+
+  const cover = await mp4Cover(t.img);
+  const base = mp4Base(cover, t.title || "Lagu", t.artist || "");
+
+  const canvas = document.createElement("canvas");
+  canvas.width = MP4_W; canvas.height = MP4_H;
+  const ctx = canvas.getContext("2d", { alpha: false });
+  const venc = new VideoEncoder({
+    output: function (c, m) { try { muxer.addVideoChunk(c, m); } catch (e) { encErr = e; } },
+    error: function (e) { encErr = e; }
+  });
+  venc.configure({ codec: vc.codec, width: MP4_W, height: MP4_H, bitrate: 1200000, framerate: MP4_FPS });
+
+  const frames = Math.max(1, Math.ceil(dur * MP4_FPS));
+  for (let i = 0; i < frames; i++) {
+    if (encErr) throw encErr;
+    const time = i / MP4_FPS;
+    mp4DrawFrame(ctx, base, lines, mp4Active(lines, time), time, dur);
+    const frame = new VideoFrame(canvas, {
+      timestamp: Math.round(time * 1e6),
+      duration: Math.round(1e6 / MP4_FPS)
+    });
+    venc.encode(frame, { keyFrame: i % (MP4_FPS * 2) === 0 });
+    frame.close();
+    while (venc.encodeQueueSize > 6) await mp4Tick();
+    if (i % 16 === 0) {
+      hooks.say("Membuat video\u2026", 26 + Math.round(70 * i / frames), i + "/" + frames);
+      await mp4Tick();
+    }
+  }
+  await venc.flush(); venc.close();
+  if (encErr) throw encErr;
+
+  hooks.say("Menyelesaikan file\u2026", 98);
+  muxer.finalize();
+  const out = new Blob([muxer.target.buffer], { type: "video/mp4" });
+  if (!out.size) throw new Error("file kosong");
+  return out;
+}
 async function downloadMp4(t) {
   const errBox = $("nowErr");
   prgOpen("Menyiapkan video MP4\u2026");
-  try {
-    const r = await t.resolve();
-    const res = await fetch("api/mp4", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        title: t.title || "Lagu",
-        artist: t.artist || "",
-        audio: r.url,
-        img: t.img || "",
-      }),
-    });
-    if (!res.ok) {
-      let msg = "HTTP " + res.status;
-      try { const j = await res.json(); if (j && j.error) msg = j.error; } catch (e) {}
-      throw new Error(msg);
+  clearInterval(prgTimer); prgTimer = null;
+  const hooks = {
+    say: function (msg, pct, extra) {
+      $("prgTxt").textContent = msg;
+      if (pct != null) $("prgSub").textContent = pct + "%" + (extra ? " \u2022 " + extra : "") + " \u2022 jangan tutup halaman ini";
     }
-    const blob = await res.blob();
-    if (!blob.size) throw new Error("file kosong");
+  };
+  try {
+    const blob = await mp4BuildBlob(t, hooks);
     const name = safeName((t.artist ? t.artist + " - " : "") + t.title) + ".mp4";
     saveBlob(blob, name);
     errBox.textContent = "Video MP4 siap: " + name;
     setTimeout(function () { if (/^Video MP4/.test(errBox.textContent)) errBox.textContent = ""; }, 8000);
   } catch (e) {
-    errBox.textContent = "Gagal membuat MP4: " + e.message;
+    errBox.textContent = "Gagal membuat MP4: " + (e && e.message ? e.message : e);
   } finally {
     prgClose();
   }
