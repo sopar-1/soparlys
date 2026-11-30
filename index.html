@@ -14,7 +14,7 @@
     --glass: rgba(255,255,255,.07);
     --glass-strong: rgba(255,255,255,.11);
     --stroke: rgba(255,255,255,.14);
-    --shine: inset 0 1px 0 rgba(255,255,255,.22), inset 0 -1px 0 rgba(255,255,255,.04);
+    --shine: inset 0 1px 1px rgba(255,255,255,.5), inset 0 -1px 1px rgba(255,255,255,.1), inset 0 0 18px rgba(255,255,255,.04);
     --ease: cubic-bezier(.22,.8,.24,1);
   }
   * { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
@@ -45,26 +45,26 @@
   .app { position:relative; z-index:1; height:100%; display:flex; padding:12px 12px 0; gap:12px; }
 
   /* ---------- Panel kaca ---------- */
-  .glass {
-    background:linear-gradient(145deg, rgba(255,255,255,.12), rgba(255,255,255,.04));
-    border:1px solid var(--stroke);
-    box-shadow:var(--shine), 0 10px 40px rgba(0,0,0,.35);
-    -webkit-backdrop-filter:blur(22px) saturate(170%);
-    backdrop-filter:blur(22px) saturate(170%);
+  .glass, .lg {
+    position:relative;
+    background:linear-gradient(150deg, rgba(255,255,255,.17), rgba(255,255,255,.05) 45%, rgba(255,255,255,.1));
+    border:1px solid rgba(255,255,255,.1);
+    box-shadow:inset 0 1px 1px rgba(255,255,255,.55), inset 0 -1px 1px rgba(255,255,255,.12), inset 0 0 22px rgba(255,255,255,.05), 0 12px 36px rgba(0,0,0,.38);
+    -webkit-backdrop-filter:blur(20px) saturate(190%) brightness(1.08);
+    backdrop-filter:blur(20px) saturate(190%) brightness(1.08);
   }
-
-  aside { width:230px; flex-shrink:0; border-radius:24px; padding:22px 14px; display:flex; flex-direction:column; gap:6px; margin-bottom:112px; }
-  .logo { display:flex; align-items:center; gap:10px; font-size:22px; font-weight:800; letter-spacing:-.4px; padding:0 10px 22px; }
-  .logo i { width:34px; height:34px; border-radius:11px; display:grid; place-items:center; color:#04130a;
-            background:linear-gradient(135deg,#6dffa4,var(--accent)); box-shadow:0 6px 20px rgba(30,215,96,.45); }
-  .logo i svg { width:18px; height:18px; }
-  .nav-btn { display:flex; align-items:center; gap:14px; width:100%; padding:12px 14px; border:none; border-radius:14px;
-             background:transparent; color:var(--muted); font-family:inherit; font-size:15px; font-weight:600; cursor:pointer; text-align:left;
-             transition:background .3s var(--ease), color .3s var(--ease), transform .3s var(--ease); }
-  .nav-btn svg { width:22px; height:22px; }
-  .nav-btn:hover { color:var(--text); background:var(--glass); }
-  .nav-btn.active { color:var(--text); background:var(--glass-strong); box-shadow:var(--shine); }
-  .nav-btn:active { transform:scale(.97); }
+  /* tepi cahaya */
+  .glass::before, .lg::before {
+    content:""; position:absolute; inset:0; border-radius:inherit; padding:1px; pointer-events:none;
+    background:linear-gradient(135deg, rgba(255,255,255,.75), rgba(255,255,255,.06) 35%, rgba(255,255,255,.02) 65%, rgba(255,255,255,.45));
+    -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite:xor; mask-composite:exclude;
+  }
+  /* pantulan atas */
+  .lg::after {
+    content:""; position:absolute; left:0; right:0; top:0; height:55%; border-radius:inherit; pointer-events:none;
+    background:linear-gradient(180deg, rgba(255,255,255,.14), rgba(255,255,255,0));
+  }
 
   .right { flex:1; min-width:0; display:flex; flex-direction:column; border-radius:24px 24px 0 0; overflow:hidden; }
   .topbar { padding:16px 22px; display:flex; align-items:center; gap:12px; border-radius:24px 24px 0 0; border-bottom:none; }
@@ -76,7 +76,7 @@
   .search::placeholder { color:var(--muted); }
   .search:focus { border-color:rgba(30,215,96,.7); background:rgba(0,0,0,.4); box-shadow:0 0 0 4px rgba(30,215,96,.15), inset 0 2px 8px rgba(0,0,0,.25); }
 
-  .content { flex:1; overflow-y:auto; overflow-x:hidden; touch-action:pan-y; overscroll-behavior:contain; padding:6px 22px 140px; scroll-behavior:smooth; }
+  .content { flex:1; overflow-y:auto; overflow-x:hidden; touch-action:pan-y; overscroll-behavior:contain; padding:6px 22px 200px; scroll-behavior:smooth; }
   .content::-webkit-scrollbar { width:8px; }
   .content::-webkit-scrollbar-thumb { background:rgba(255,255,255,.18); border-radius:8px; }
   h2 { font-size:30px; font-weight:800; letter-spacing:-.8px; margin:12px 0 20px; }
@@ -109,6 +109,13 @@
   .card .dur { color:var(--muted); font-size:12px; margin-top:2px; opacity:.8; }
   .card.playing { border-color:rgba(30,215,96,.55); }
   .card.playing .title { color:var(--accent); }
+  .card .dl { position:absolute; left:10px; top:10px; width:38px; height:38px; border-radius:50%; display:grid; place-items:center;
+    background:rgba(0,0,0,.55); color:#fff; border:1px solid rgba(255,255,255,.28); cursor:pointer; opacity:0; transform:translateY(-6px);
+    transition:opacity .3s var(--ease), transform .3s var(--ease), background .3s var(--ease); backdrop-filter:blur(10px); }
+  .card .dl svg { width:19px; height:19px; }
+  .card:hover .dl, .card .dl:focus-visible { opacity:1; transform:none; }
+  .card .dl:hover { background:var(--accent); color:#06110a; border-color:transparent; }
+  .card .dl:active { transform:scale(.9); }
 
   .status { color:var(--muted); padding:30px 4px; font-size:15px; line-height:1.6; }
   .spinner { width:26px; height:26px; border-radius:50%; border:3px solid rgba(255,255,255,.15); border-top-color:var(--accent); animation:spin .8s linear infinite; margin:30px 4px; }
@@ -116,13 +123,10 @@
 
   /* ---------- Pemutar melayang ---------- */
   .player {
-    cursor:pointer;
-    position:fixed; z-index:5; left:12px; right:12px; bottom:12px; height:88px; border-radius:26px;
-    display:grid; grid-template-columns:1fr 1.6fr 1fr; align-items:center; gap:16px; padding:0 20px;
-    background:linear-gradient(145deg, rgba(255,255,255,.16), rgba(255,255,255,.06));
-    border:1px solid rgba(255,255,255,.2);
-    box-shadow:var(--shine), 0 20px 50px rgba(0,0,0,.5);
-    -webkit-backdrop-filter:blur(26px) saturate(180%); backdrop-filter:blur(26px) saturate(180%);
+    --player-w:max(50vw, 440px);
+    cursor:pointer; position:fixed; z-index:5; left:50%; bottom:84px; transform:translateX(-50%);
+    width:min(var(--player-w), calc(100vw - 24px)); border-radius:30px;
+    display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; column-gap:12px; row-gap:8px; padding:12px 16px;
   }
   .now { display:flex; align-items:center; gap:14px; min-width:0; }
   .now .art { width:58px; height:58px; border-radius:14px; overflow:hidden; flex-shrink:0; background:rgba(255,255,255,.1); box-shadow:0 6px 18px rgba(0,0,0,.4); }
@@ -146,26 +150,13 @@
   .vol { display:flex; align-items:center; gap:10px; justify-content:flex-end; color:var(--muted); }
   .vol svg { width:20px; height:20px; }
   .vol input { width:110px; flex:none; }
-  .vol button.volbtn { display:grid; place-items:center; width:30px; height:30px; padding:0; border:none; border-radius:10px;
-                        background:none; color:inherit; cursor:pointer; flex:none; }
-  .vol button.volbtn svg { width:20px; height:20px; fill:currentColor; display:block; }
-  .vol button.volbtn:hover { background:rgba(255,255,255,.08); }
-  .vol button.volbtn:focus-visible { outline:2px solid var(--accent, #6c8cff); outline-offset:2px; }
-  .vol #volLabel { font-size:11.5px; min-width:34px; text-align:right; font-variant-numeric:tabular-nums; }
 
-  input[type=range] { -webkit-appearance:none; appearance:none; flex:1; height:26px; margin:0;
-    background:transparent; outline:none; cursor:pointer; touch-action:pan-y; }
-  /* Track digambar di pseudo-element: area sentuh jadi 26px, bukan 5px */
-  input[type=range]::-webkit-slider-runnable-track { height:5px; border-radius:99px;
-    background:linear-gradient(90deg, #fff var(--p,0%), rgba(255,255,255,.2) var(--p,0%)); transition:height .15s; }
-  input[type=range]::-webkit-slider-thumb { -webkit-appearance:none; width:15px; height:15px; border-radius:50%;
-    background:#fff; box-shadow:0 2px 8px rgba(0,0,0,.5); margin-top:-5px; }
-  input[type=range]:active::-webkit-slider-runnable-track { height:7px;
-    background:linear-gradient(90deg, var(--accent,#6c8cff) var(--p,0%), rgba(255,255,255,.2) var(--p,0%)); }
-  input[type=range]:active::-webkit-slider-thumb { margin-top:-4px; }
-  input[type=range]::-moz-range-track { height:5px; border-radius:99px; background:rgba(255,255,255,.2); }
-  input[type=range]::-moz-range-progress { height:5px; border-radius:99px; background:#fff; }
-  input[type=range]::-moz-range-thumb { width:15px; height:15px; border:none; border-radius:50%; background:#fff; }
+  input[type=range] { -webkit-appearance:none; appearance:none; flex:1; height:5px; border-radius:99px; outline:none; cursor:pointer;
+    background:linear-gradient(90deg, #fff var(--p,0%), rgba(255,255,255,.2) var(--p,0%)); transition:height .2s; }
+  input[type=range]:hover { height:7px; background:linear-gradient(90deg, var(--accent) var(--p,0%), rgba(255,255,255,.2) var(--p,0%)); }
+  input[type=range]::-webkit-slider-thumb { -webkit-appearance:none; width:13px; height:13px; border-radius:50%; background:#fff; box-shadow:0 2px 8px rgba(0,0,0,.5); opacity:0; transition:opacity .2s; }
+  input[type=range]:hover::-webkit-slider-thumb { opacity:1; }
+  input[type=range]::-moz-range-thumb { width:13px; height:13px; border:none; border-radius:50%; background:#fff; }
 
 
   /* ---------- Layar Sedang Diputar ---------- */
@@ -265,40 +256,114 @@
   .sbtns .ib.play svg { width:32px; height:32px; }
   @media (prefers-reduced-motion:reduce) { .rings i { animation:none; } }
 
+  /* ---------- Pemutar ringkas ---------- */
+  .controls { display:contents; }
+  .btns { grid-column:2; grid-row:1; gap:4px; }
+  .btns .ib { width:36px; height:36px; }
+  .btns .ib.play { width:44px; height:44px; }
+  .progress { grid-column:1 / -1; grid-row:2; width:100%; gap:8px; }
+  .vol { display:none; }
+  .now .art { width:48px; height:48px; border-radius:13px; }
+
+  /* ---------- Dock ikon ---------- */
+  .dock { position:fixed; z-index:6; left:50%; bottom:12px; transform:translateX(-50%); display:flex; gap:6px; padding:6px; border-radius:999px; }
+  .dock-btn { position:relative; width:60px; height:46px; border:none; border-radius:999px; background:transparent; color:var(--muted);
+    display:grid; place-items:center; cursor:pointer;
+    transition:color .35s var(--ease), background .35s var(--ease), transform .35s var(--ease), box-shadow .35s var(--ease); }
+  .dock-btn svg { width:24px; height:24px; }
+  .dock-btn:active { transform:scale(.92); }
+  .dock-btn.on { color:#fff; background:linear-gradient(145deg, rgba(255,255,255,.34), rgba(255,255,255,.1)); box-shadow:inset 0 1px 1px rgba(255,255,255,.65), 0 6px 16px rgba(0,0,0,.3); }
+  .dock-btn[data-view="music"].on { color:var(--accent); }
+
+  /* ---------- Foto ---------- */
+  .chips { display:flex; gap:8px; overflow-x:auto; padding:2px 2px 14px; margin:0 -2px 6px; scrollbar-width:none; }
+  .chips::-webkit-scrollbar { display:none; }
+  .chip { flex:none; padding:9px 16px; border-radius:999px; border:1px solid rgba(255,255,255,.18);
+    background:linear-gradient(145deg, rgba(255,255,255,.16), rgba(255,255,255,.05)); color:var(--text); font-family:inherit; font-size:13.5px; font-weight:700;
+    cursor:pointer; text-decoration:none; box-shadow:var(--shine); transition:transform .3s var(--ease), background .3s var(--ease); }
+  .chip:active { transform:scale(.94); }
+  .chip.red { color:#ff8b99; }
+  .masonry { column-count:2; column-gap:12px; }
+  .pin { break-inside:avoid; margin:0 0 12px; position:relative; border-radius:18px; overflow:hidden; cursor:pointer;
+    background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.14); box-shadow:var(--shine);
+    opacity:0; animation:rise .6s var(--ease) forwards; transition:transform .4s var(--ease); }
+  .pin:active { transform:scale(.97); }
+  .pin img { display:block; width:100%; height:auto; }
+  .pin .cap { position:absolute; left:0; right:0; bottom:0; padding:26px 12px 10px; font-size:12.5px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+    background:linear-gradient(transparent, rgba(0,0,0,.62)); opacity:0; transition:opacity .3s var(--ease); }
+  .pin:hover .cap { opacity:1; }
+  .srcnote { color:var(--muted); font-size:12.5px; margin:-4px 2px 12px; }
+  .morewrap { display:flex; justify-content:center; padding:14px 0 6px; }
+  .vbtn:disabled { opacity:.6; }
+  @keyframes fade { from { opacity:0; } }
+  .lb { position:fixed; inset:0; z-index:40; display:none; align-items:center; justify-content:center; padding:18px;
+    background:rgba(5,7,12,.55); -webkit-backdrop-filter:blur(14px); backdrop-filter:blur(14px); }
+  .lb.open { display:flex; animation:fade .3s var(--ease); }
+  .lb-card { width:min(560px,100%); max-height:100%; overflow:auto; display:flex; flex-direction:column; gap:12px; padding:12px; border-radius:28px; }
+  .lb-img { display:flex; justify-content:center; }
+  .lb-img img { display:block; max-width:100%; max-height:62vh; object-fit:contain; border-radius:18px; }
+  .lb-info { padding:0 6px; }
+  .lb-t { font-size:17px; font-weight:800; line-height:1.3; }
+  .lb-s { font-size:13px; color:var(--muted); margin-top:3px; }
+  .lb-card .vbtns { padding-bottom:4px; }
+  .lb-card .vbtn { padding:11px 18px; font-size:13.5px; }
+  @media (min-width:760px) { .masonry { column-count:auto; column-width:210px; column-gap:16px; } }
+
   /* ---------- HP ---------- */
   @media (max-width:760px) {
     .app { padding:8px 8px 0; }
-    aside { display:none; }
     .topbar { padding:12px 12px; }
-    .content { padding:0 14px 170px; }
+    .content { padding:0 14px 190px; }
     h2 { font-size:24px; margin:8px 0 16px; }
     .grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
-    .player { left:8px; right:8px; bottom:8px; height:auto; grid-template-columns:1fr; gap:6px; padding:12px 14px; border-radius:24px; }
-    .controls { flex-direction:row; gap:8px; }
-    .progress { width:auto; flex:1; min-width:0; gap:6px; }
-    .progress span { min-width:30px; }
-    .btns { gap:6px; flex-shrink:0; }
-    .vol { justify-content:center; gap:8px; padding-top:2px; }
-    .vol input { width:auto; flex:1; max-width:220px; }
-    .now .art { width:46px; height:46px; border-radius:12px; }
+    .player { --player-w:calc(100vw - 56px); padding:10px 14px; border-radius:26px; }
     .pb { opacity:1; transform:none; width:40px; height:40px; }
+    .card .dl { opacity:1; transform:none; width:34px; height:34px; }
     .card:hover { transform:none; }
   }
   @media (prefers-reduced-motion:reduce) {
     .blob, .card, .spinner { animation:none !important; }
     .card { opacity:1; transform:none; }
   }
+
+  /* ---------- Menu pilihan unduh (MP3 / MP4) ---------- */
+  .dlm { position:fixed; inset:0; z-index:120; display:none; align-items:center; justify-content:center;
+         background:rgba(4,6,12,.66); -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px); padding:16px; }
+  .dlm.on { display:flex; animation:dlmIn .22s var(--ease); }
+  @keyframes dlmIn { from { opacity:0; } to { opacity:1; } }
+  .dlm-card { width:min(460px,100%); border-radius:26px; padding:18px 16px 14px;
+              background:linear-gradient(180deg,rgba(32,36,50,.98),rgba(20,23,33,.98));
+              border:1px solid var(--stroke); box-shadow:0 26px 70px rgba(0,0,0,.6), var(--shine);
+              animation:dlmUp .26s var(--ease); }
+  @keyframes dlmUp { from { transform:translateY(18px) scale(.97); opacity:.4; } to { transform:none; opacity:1; } }
+  .dlm-t { font-size:17px; font-weight:600; line-height:1.3; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .dlm-s { font-size:13px; color:var(--muted); margin-top:3px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .dlm-head { padding:2px 4px 14px; }
+  .dlm-opt { display:flex; align-items:center; gap:13px; width:100%; text-align:left; cursor:pointer;
+             padding:13px 14px; margin-bottom:10px; border-radius:18px; color:var(--text);
+             background:var(--glass); border:1px solid var(--stroke); transition:background .22s var(--ease), border-color .22s var(--ease), transform .18s var(--ease); }
+  .dlm-opt:hover { background:var(--glass-strong); border-color:rgba(30,215,96,.5); }
+  .dlm-opt:active { transform:scale(.985); }
+  .dlm-ico { flex:0 0 auto; width:44px; height:44px; border-radius:14px; display:grid; place-items:center;
+             background:rgba(30,215,96,.16); color:var(--accent); font-size:19px; }
+  .dlm-txt { display:flex; flex-direction:column; gap:2px; min-width:0; }
+  .dlm-txt b { font-size:15px; letter-spacing:.4px; }
+  .dlm-txt small { font-size:12.5px; color:var(--muted); }
+  .dlm-cancel { width:100%; margin-top:2px; padding:12px; border-radius:16px; cursor:pointer;
+                background:transparent; color:var(--muted); border:1px solid transparent; font-size:14px; }
+  .dlm-cancel:hover { color:var(--text); background:var(--glass); }
+  .prg-card { display:flex; flex-direction:column; align-items:center; text-align:center; padding:30px 20px 26px; gap:14px; }
+  .prg-spin { width:42px; height:42px; border-radius:50%; border:3px solid rgba(255,255,255,.16);
+              border-top-color:var(--accent); animation:prgSpin .9s linear infinite; }
+  @keyframes prgSpin { to { transform:rotate(360deg); } }
+  .prg-t { font-size:15.5px; font-weight:600; }
+  .prg-s { font-size:13px; color:var(--muted); }
 </style>
 </head>
 <body>
 <div class="bg"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div></div>
 
 <div class="app">
-  <aside class="glass">
-    <div class="logo"><i><svg viewBox="0 0 24 24"><path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6z"/></svg></i>Melodia</div>
-    <button class="nav-btn active" data-view="home"><svg viewBox="0 0 24 24"><path d="M12 3 3 10.5V21h6v-6h6v6h6V10.5L12 3z"/></svg>Beranda</button>
-    <button class="nav-btn" data-view="search"><svg viewBox="0 0 24 24"><path d="M10 2a8 8 0 1 0 4.9 14.3l5.4 5.4 1.4-1.4-5.4-5.4A8 8 0 0 0 10 2zm0 2a6 6 0 1 1 0 12 6 6 0 0 1 0-12z"/></svg>Cari</button>
-  </aside>
 
   <div class="right glass">
     <div class="topbar">
@@ -311,7 +376,7 @@
   </div>
 </div>
 
-<div class="player">
+<div class="player lg">
   <div class="now">
     <div class="art"><img id="nowImg" alt=""></div>
     <div style="min-width:0">
@@ -325,6 +390,7 @@
       <button class="ib" id="prevBtn" aria-label="Sebelumnya"><svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zM9.5 12l8.5 6V6z"/></svg></button>
       <button class="ib play" id="playBtn" aria-label="Putar"></button>
       <button class="ib" id="nextBtn" aria-label="Berikutnya"><svg viewBox="0 0 24 24"><path d="M16 6h2v12h-2zM6 18l8.5-6L6 6z"/></svg></button>
+      <button class="ib" id="dlBtn" aria-label="Unduh lagu" title="Unduh lagu"><svg viewBox="0 0 24 24"><path d="M5 20h14v-2H5v2zM19 9h-4V3H9v6H5l7 7 7-7z"/></svg></button>
     </div>
     <div class="progress">
       <span id="curTime">0:00</span>
@@ -333,9 +399,8 @@
     </div>
   </div>
   <div class="vol">
-    <button type="button" class="volbtn" id="muteBtn" aria-label="Bisukan" aria-pressed="false"></button>
-    <input type="range" id="vol" min="0" max="1" step="0.01" value="0.8" aria-label="Volume">
-    <span id="volLabel">80%</span>
+    <svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 4V5L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>
+    <input type="range" id="vol" min="0" max="1" step="0.01" value="0.8">
   </div>
 </div>
 
@@ -376,7 +441,49 @@
   </div>
 </div>
 
+<nav class="dock lg" id="dock">
+  <button class="dock-btn on" data-view="music" aria-label="Musik"><svg viewBox="0 0 24 24"><path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6z"/></svg></button>
+</nav>
+
+<div class="lb" id="lb" aria-hidden="true">
+  <div class="lb-card lg">
+    <div class="lb-img"><img id="lbImg" alt=""></div>
+    <div class="lb-info"><div class="lb-t" id="lbT"></div><div class="lb-s" id="lbS"></div></div>
+    <div class="vbtns">
+      <a class="vbtn" id="lbSrc" target="_blank" rel="noopener">Buka sumber</a>
+      <a class="vbtn ghost" id="lbPin" target="_blank" rel="noopener">Cari di Pinterest</a>
+      <button class="vbtn ghost" id="lbClose">Tutup</button>
+    </div>
+  </div>
+</div>
+
 <audio id="audio" preload="none"></audio>
+
+
+<div class="dlm" id="dlm" role="dialog" aria-modal="true" aria-label="Pilih format unduhan">
+  <div class="dlm-card">
+    <div class="dlm-head">
+      <div class="dlm-t" id="dlmTitle">Lagu</div>
+      <div class="dlm-s" id="dlmSub"></div>
+    </div>
+    <button class="dlm-opt" id="optMp3">
+      <span class="dlm-ico">&#9835;</span>
+      <span class="dlm-txt"><b>MP3</b><small>Audio saja &middot; ukuran kecil &middot; cepat</small></span>
+    </button>
+    <button class="dlm-opt" id="optMp4">
+      <span class="dlm-ico">&#9654;</span>
+      <span class="dlm-txt"><b>MP4</b><small>Video &middot; foto lagu di atas, lirik berjalan di bawah</small></span>
+    </button>
+    <button class="dlm-cancel" id="dlmCancel">Batal</button>
+  </div>
+</div>
+
+<div class="dlm" id="prg" role="dialog" aria-modal="true" aria-label="Memproses unduhan">
+  <div class="dlm-card prg-card">
+    <div class="prg-spin"></div>
+    <div class="prg-t" id="prgTxt">Menyiapkan&hellip;</div>
+    <div class="prg-s" id="prgSub">0 detik</div>
+  </div></div>
 
 <script>
 // ================= Konfigurasi =================
@@ -391,6 +498,11 @@ const PIPED = ["https://pipedapi.kavin.rocks"];
 // Opsional, lebih stabil: YouTube Data API v3 (gratis, sekitar 100 pencarian per hari) dari https://console.cloud.google.com
 const YOUTUBE_API_KEY = "";
 const APP_NAME = "melodia-web";
+// Tab Foto: Openverse (jutaan foto berlisensi terbuka) jalan tanpa API key.
+// Opsional, kalau mau hasil lebih mirip Pinterest, isi salah satu atau keduanya (gratis):
+const PEXELS_API_KEY = "";      // https://www.pexels.com/api/
+const UNSPLASH_ACCESS_KEY = ""; // https://unsplash.com/developers
+const PIXABAY_API_KEY = "";     // https://pixabay.com/api/docs/
 
 const $ = (id) => document.getElementById(id);
 const content = $("content");
@@ -399,6 +511,7 @@ const audio = $("audio");
 const ICON_PLAY = '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>';
 const ICON_PAUSE = '<svg viewBox="0 0 24 24"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>';
 const ICON_NOTE = '<svg viewBox="0 0 24 24"><path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6z"/></svg>';
+const ICON_DL = '<svg viewBox="0 0 24 24"><path d="M5 20h14v-2H5v2zM19 9h-4V3H9v6H5l7 7 7-7z"/></svg>';
 const ICON_BUSY = '<svg viewBox="0 0 24 24" style="animation:spin .8s linear infinite"><path d="M12 2a10 10 0 1 0 10 10h-3a7 7 0 1 1-7-7V2z"/></svg>';
 setPlayIcon(ICON_PLAY);
 
@@ -547,6 +660,7 @@ function render() {
           <div class="ph">${ICON_NOTE}</div>
           ${t.img ? `<img src="${esc(t.img)}" alt="" loading="lazy" onerror="this.style.display='none'">` : ""}
           <div class="pb">${ICON_PLAY}</div>
+          <button class="dl" data-dl="${i}" aria-label="Unduh lagu" title="Unduh lagu">${ICON_DL}</button>
         </div>
         <div class="title">${esc(t.title)}</div>
         <div class="sub">${esc(t.artist)}</div>
@@ -557,12 +671,136 @@ function render() {
   content.innerHTML = html;
   content.scrollTop = 0;
   content.querySelectorAll(".card").forEach((el) => el.addEventListener("click", () => playAt(+el.dataset.i)));
+  content.querySelectorAll(".dl").forEach((b) => b.addEventListener("click", (e) => { e.stopPropagation(); askDownloadTrack(queue[+b.dataset.dl]); }));
   markPlaying();
 }
 function markPlaying() {
   const cur = current;
   content.querySelectorAll(".card").forEach((c) => c.classList.toggle("playing", !!cur && queue[+c.dataset.i] === cur));
 }
+
+// ================= Unduh lagu =================
+function safeName(s) {
+  return (s || "lagu").replace(/[\\/:*?"<>|]+/g, " ").replace(/\s+/g, " ").trim().slice(0, 90) || "lagu";
+}
+function extFromUrl(u) {
+  try {
+    const m = new URL(u, location.href).pathname.match(/\.(mp3|m4a|aac|ogg|oga|opus|wav|flac)$/i);
+    return m ? "." + m[1].toLowerCase() : ".mp3";
+  } catch (e) { return ".mp3"; }
+}
+let dlToken = 0;
+async function downloadTrack(t) {
+  const errBox = $("nowErr");
+  if (!t) { errBox.textContent = "Pilih lagu dulu."; return; }
+  const token = ++dlToken;
+  errBox.textContent = "Menyiapkan unduhan...";
+  try {
+    const r = await t.resolve();
+    if (token !== dlToken) return;
+    const url = r.url;
+    const name = safeName((t.artist ? t.artist + " - " : "") + t.title) + extFromUrl(url);
+    try {
+      const res = await fetch(url, { mode: "cors" });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      const blob = await res.blob();
+      if (!blob.size) throw new Error("file kosong");
+      const obj = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = obj; a.download = name; a.rel = "noopener";
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(obj), 60000);
+      errBox.textContent = "Unduhan dimulai: " + name;
+    } catch (e) {
+      const a = document.createElement("a");
+      a.href = url; a.download = name; a.target = "_blank"; a.rel = "noopener";
+      document.body.appendChild(a); a.click(); a.remove();
+      errBox.textContent = "Server tidak mengizinkan unduhan langsung — file dibuka di tab baru, simpan dari sana.";
+    }
+    setTimeout(() => { if (token === dlToken && /^(Unduhan|Server tidak)/.test(errBox.textContent)) errBox.textContent = ""; }, 8000);
+  } catch (e) {
+    if (token !== dlToken) return;
+    errBox.textContent = "Gagal mengunduh: " + e.message;
+  }
+}
+
+
+// ---------- Pilihan unduh: MP3 / MP4 ----------
+let dlmTrack = null;
+function askDownloadTrack(t) {
+  if (!t) { $("nowErr").textContent = "Pilih lagu dulu."; return; }
+  dlmTrack = t;
+  $("dlmTitle").textContent = t.title || "Lagu";
+  $("dlmSub").textContent = t.artist || "";
+  $("dlm").classList.add("on");
+}
+function closeDlMenu() { $("dlm").classList.remove("on"); dlmTrack = null; }
+
+let prgTimer = null, prgStart = 0;
+function prgOpen(msg) {
+  $("prgTxt").textContent = msg;
+  $("prgSub").textContent = "0 detik \u2022 jangan tutup halaman ini";
+  $("prg").classList.add("on");
+  prgStart = Date.now();
+  clearInterval(prgTimer);
+  prgTimer = setInterval(function () {
+    const sec = Math.floor((Date.now() - prgStart) / 1000);
+    $("prgSub").textContent = sec + " detik \u2022 jangan tutup halaman ini";
+  }, 1000);
+}
+function prgClose() { clearInterval(prgTimer); prgTimer = null; $("prg").classList.remove("on"); }
+
+function saveBlob(blob, name) {
+  const obj = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = obj; a.download = name; a.rel = "noopener";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function () { URL.revokeObjectURL(obj); }, 120000);
+}
+
+async function downloadMp4(t) {
+  const errBox = $("nowErr");
+  prgOpen("Menyiapkan video MP4\u2026");
+  try {
+    const r = await t.resolve();
+    const res = await fetch("api/mp4", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        title: t.title || "Lagu",
+        artist: t.artist || "",
+        audio: r.url,
+        img: t.img || "",
+      }),
+    });
+    if (!res.ok) {
+      let msg = "HTTP " + res.status;
+      try { const j = await res.json(); if (j && j.error) msg = j.error; } catch (e) {}
+      throw new Error(msg);
+    }
+    const blob = await res.blob();
+    if (!blob.size) throw new Error("file kosong");
+    const name = safeName((t.artist ? t.artist + " - " : "") + t.title) + ".mp4";
+    saveBlob(blob, name);
+    errBox.textContent = "Video MP4 siap: " + name;
+    setTimeout(function () { if (/^Video MP4/.test(errBox.textContent)) errBox.textContent = ""; }, 8000);
+  } catch (e) {
+    errBox.textContent = "Gagal membuat MP4: " + e.message;
+  } finally {
+    prgClose();
+  }
+}
+
+$("optMp3").onclick = function () {
+  const t = dlmTrack; closeDlMenu();
+  downloadTrack(t);
+};
+$("optMp4").onclick = function () {
+  const t = dlmTrack; closeDlMenu();
+  downloadMp4(t);
+};
+$("dlmCancel").onclick = closeDlMenu;
+$("dlm").addEventListener("click", function (e) { if (e.target === $("dlm")) closeDlMenu(); });
 
 // ================= Player =================
 let playToken = 0;
@@ -598,6 +836,7 @@ async function playAt(i, list = queue) {
 $("playBtn").onclick = () => { if (idx < 0) return playAt(0); audio.paused ? audio.play() : audio.pause(); };
 $("nextBtn").onclick = () => playAt(idx + 1, playList);
 $("prevBtn").onclick = () => playAt(idx - 1, playList);
+$("dlBtn").onclick = () => askDownloadTrack(current);
 audio.addEventListener("play", () => (setPlayIcon(ICON_PAUSE)));
 audio.addEventListener("pause", () => (setPlayIcon(ICON_PLAY)));
 audio.addEventListener("ended", () => playAt(idx + 1, playList));
@@ -611,86 +850,385 @@ $("seek").addEventListener("input", (e) => {
   setFill(e.target);
   if (audio.duration) audio.currentTime = (e.target.value / 100) * audio.duration;
 });
-// ================= Volume (slider + mute + tersimpan) =================
-const VOL_KEY = APP_NAME + "-volume";
-const ICON_VOL_ON = '<svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 4V5L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>';
-const ICON_VOL_OFF = '<svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 4V5L7 9H3zm13.9 3 2.6-2.6-1.4-1.4-2.6 2.6-2.6-2.6-1.4 1.4 2.6 2.6-2.6 2.6 1.4 1.4 2.6-2.6 2.6 2.6 1.4-1.4-2.6-2.6z"/></svg>';
-
-function volLoad() {
-  try {
-    const v = parseFloat(localStorage.getItem(VOL_KEY));
-    return isNaN(v) ? null : Math.min(1, Math.max(0, v));
-  } catch { return null; }
-}
-function volSave(v) { try { localStorage.setItem(VOL_KEY, String(v)); } catch {} }
-
-let lastVol = 0.8; // volume terakhir yang tidak nol, untuk "nyalakan lagi"
-
-let volDragging = false;
-function syncVolumeUI() {
-  const v = Math.min(1, Math.max(0, audio.volume));
-  const muted = v === 0;
-  // Jangan timpa nilai slider saat user sedang menggeser (bikin drag mental di HP)
-  if (!volDragging) { $("vol").value = v; setFill($("vol")); }
-  $("volLabel").textContent = Math.round(v * 100) + "%";
-  const btn = $("muteBtn");
-  btn.innerHTML = muted ? ICON_VOL_OFF : ICON_VOL_ON;
-  btn.setAttribute("aria-pressed", muted ? "true" : "false");
-  btn.setAttribute("aria-label", muted ? "Nyalakan suara" : "Bisukan");
-}
-
-function applyVolume(v, save = true) {
-  v = Math.min(1, Math.max(0, Number(v) || 0));
-  audio.muted = false;
-  audio.volume = v;
-  if (v > 0) lastVol = v;
-  if (save) volSave(v);
-  syncVolumeUI();
-}
-
-const volEl = $("vol");
-// Guard: update programatik tidak boleh membatalkan gestur geser di HP
-["pointerdown","touchstart","mousedown"].forEach((ev) =>
-  volEl.addEventListener(ev, () => { volDragging = true; }, { passive: true }));
-["pointerup","pointercancel","touchend","mouseup"].forEach((ev) =>
-  window.addEventListener(ev, () => { volDragging = false; }, { passive: true }));
-volEl.addEventListener("input", (e) => { setFill(e.target); applyVolume(parseFloat(e.target.value)); });
-$("muteBtn").addEventListener("click", () => {
-  if (audio.volume === 0) applyVolume(lastVol || 0.8);
-  else applyVolume(0);
-});
-// Kontrol media / keyboard bawaan HP kadang mengubah volume audio langsung
-audio.addEventListener("volumechange", () => syncVolumeUI());
-
-applyVolume(volLoad() ?? 0.8, false);
-setFill($("seek"));
+$("vol").addEventListener("input", (e) => { audio.volume = e.target.value; setFill(e.target); });
+audio.volume = 0.8; setFill($("vol")); setFill($("seek"));
 
 // ================= Halaman =================
+let view = "music";
+const savedQ = { music: "", pin: "" };
+
 async function showHome() {
   setLoading();
   const r = await loadAll("home");
+  if (view !== "music" || $("q").value.trim()) return;
   lastResults = { title: greeting(), ...r };
   render();
 }
 let timer;
 $("q").addEventListener("input", (e) => {
   clearTimeout(timer);
-  const q = e.target.value.trim();
-  if (!q) { document.querySelector('.nav-btn[data-view="home"]').click(); return; }
-  timer = setTimeout(async () => {
-    setLoading();
-    document.querySelectorAll(".nav-btn").forEach((x) => x.classList.toggle("active", x.dataset.view === "search"));
-    const r = await loadAll("search", q);
-    if ($("q").value.trim() !== q) return;
-    lastResults = { title: 'Hasil untuk "' + q + '"', ...r };
-    render();
-  }, 450);
+  const q = e.target.value.trim(), v = view;
+  if (v === "music") {
+    if (!q) { showHome(); return; }
+    timer = setTimeout(async () => {
+      setLoading();
+      const r = await loadAll("search", q);
+      if (view !== v || $("q").value.trim() !== q) return;
+      lastResults = { title: 'Hasil untuk "' + q + '"', ...r };
+      render();
+    }, 450);
+  } else {
+    timer = setTimeout(() => showPins(q), q ? 450 : 0);
+  }
 });
-document.querySelectorAll(".nav-btn").forEach((b) => b.addEventListener("click", () => {
-  document.querySelectorAll(".nav-btn").forEach((x) => x.classList.remove("active"));
-  b.classList.add("active");
-  if (b.dataset.view === "home") { $("q").value = ""; showHome(); } else $("q").focus();
-}));
+function setView(v) {
+  if (v === view) { content.scrollTo({ top: 0, behavior: "smooth" }); return; }
+  savedQ[view] = $("q").value;
+  view = v;
+  document.querySelectorAll(".dock-btn").forEach((b) => b.classList.toggle("on", b.dataset.view === v));
+  $("q").value = savedQ[v];
+  $("q").placeholder = v === "music" ? "Cari lagu atau artis..." : "Cari foto, inspirasi...";
+  clearTimeout(timer);
+  if (v === "music") { lastResults.tracks.length ? render() : showHome(); }
+  else { pin.items.length ? renderPins() : showPins(savedQ.pin); }
+}
+document.querySelectorAll(".dock-btn").forEach((b) => b.addEventListener("click", () => setView(b.dataset.view)));
+
+// ================= Foto (gaya Pinterest) =================
+// Pinterest tidak punya API pencarian publik yang gratis (API resminya butuh persetujuan app + OAuth),
+// jadi pencarian foto menggabungkan banyak API publik gratis sekaligus (Commons, Wikipedia, Reddit, Safebooru, Konachan, Yande.re, Wallhaven, Flickr, iTunes, Deezer, TVMaze, Jikan, AniList, Openverse, NASA; + Pexels/Unsplash/Pixabay kalau key diisi).
+const PIN_TAGS = ["Aesthetic", "Wallpaper", "Alam", "Anime", "Kucing", "Kota", "Seni", "Makanan", "Interior"];
+const pin = { q: "", page: 1, items: [], ids: new Set(), busy: false, end: false, token: 0, errors: [] };
+
+async function openverseImages(q, page) {
+  const u = new URL("https://api.openverse.org/v1/images/");
+  u.search = new URLSearchParams({ q, page, page_size: 20, size: "medium,large" });
+  let r;
+  try { r = await fetch(u); } catch (e) { throw new Error("Openverse: tidak bisa terhubung"); }
+  if (!r.ok) throw new Error("Openverse: error " + r.status);
+  const j = await r.json();
+  return (j.results || []).map((x) => ({
+    id: "o" + x.id, title: x.title || "", by: x.creator || "", thumb: x.thumbnail || x.url, full: x.url,
+    w: x.width, h: x.height, link: x.foreign_landing_url || x.url, src: "Openverse",
+  }));
+}
+async function pexelsImages(q, page) {
+  const base = q ? "https://api.pexels.com/v1/search?" : "https://api.pexels.com/v1/curated?";
+  const params = q ? { query: q, per_page: 30, page } : { per_page: 30, page };
+  let r;
+  try { r = await fetch(base + new URLSearchParams(params), { headers: { Authorization: PEXELS_API_KEY } }); }
+  catch (e) { throw new Error("Pexels: tidak bisa terhubung"); }
+  if (!r.ok) throw new Error("Pexels: error " + r.status);
+  return ((await r.json()).photos || []).map((x) => ({
+    id: "p" + x.id, title: x.alt || "", by: x.photographer || "", thumb: x.src.medium, full: x.src.large2x || x.src.large,
+    w: x.width, h: x.height, link: x.url, src: "Pexels",
+  }));
+}
+async function unsplashImages(q, page) {
+  const base = q ? "https://api.unsplash.com/search/photos?" : "https://api.unsplash.com/photos?";
+  const params = q ? { query: q, per_page: 30, page, client_id: UNSPLASH_ACCESS_KEY } : { per_page: 30, page, order_by: "popular", client_id: UNSPLASH_ACCESS_KEY };
+  let r;
+  try { r = await fetch(base + new URLSearchParams(params)); } catch (e) { throw new Error("Unsplash: tidak bisa terhubung"); }
+  if (!r.ok) throw new Error("Unsplash: error " + r.status);
+  const j = await r.json();
+  return (q ? j.results || [] : j).map((x) => ({
+    id: "u" + x.id, title: x.alt_description || x.description || "", by: (x.user && x.user.name) || "", thumb: x.urls.small, full: x.urls.regular,
+    w: x.width, h: x.height, link: x.links.html, src: "Unsplash",
+  }));
+}
+// ---- Sumber tambahan (semua gratis, tanpa API key) ----
+async function jget(url, name, opt = {}) {
+  const c = new AbortController(), tm = setTimeout(() => c.abort(), 8000);
+  let r;
+  try { r = await fetch(url, { ...opt, signal: c.signal }); }
+  catch (e) { throw new Error(name + ": tidak bisa terhubung"); }
+  finally { clearTimeout(tm); }
+  if (!r.ok) throw new Error(name + ": error " + r.status);
+  return r.json();
+}
+function jsonp(make, name) {
+  return new Promise((resolve, reject) => {
+    const cb = "jp" + Date.now() + Math.floor(Math.random() * 1e5);
+    const sc = document.createElement("script");
+    const done = () => { delete window[cb]; sc.remove(); clearTimeout(tm); };
+    const tm = setTimeout(() => { done(); reject(new Error(name + ": tidak bisa terhubung")); }, 8000);
+    window[cb] = (j) => { done(); resolve(j); };
+    sc.onerror = () => { done(); reject(new Error(name + ": tidak bisa terhubung")); };
+    sc.src = make(cb);
+    document.head.appendChild(sc);
+  });
+}
+const tagOf = (q) => q.trim().toLowerCase().replace(/\s+/g, "_");
+const okImg = (m) => /^image\/(jpeg|png|webp)/.test(m || "");
+// Wikimedia Commons: foto tokoh, artis, idola (paling bagus untuk orang sungguhan)
+async function commonsImages(q, page) {
+  const u = new URL("https://commons.wikimedia.org/w/api.php");
+  u.search = new URLSearchParams({ action: "query", format: "json", origin: "*", generator: "search", gsrnamespace: 6, gsrsearch: q,
+    gsrlimit: 30, gsroffset: (page - 1) * 30, prop: "imageinfo", iiprop: "url|size|mime|extmetadata", iiurlwidth: 480 });
+  const j = await jget(u, "Wikimedia Commons");
+  const pages = Object.values((j.query && j.query.pages) || {}).sort((a, b) => a.index - b.index);
+  return pages.filter((x) => x.imageinfo && /^image\/(jpeg|png|webp)/.test(x.imageinfo[0].mime)).map((x) => {
+    const i = x.imageinfo[0], m = i.extmetadata || {};
+    return { id: "c" + x.pageid, title: (x.title || "").replace(/^File:/, "").replace(/\.\w+$/, "").replace(/_/g, " "),
+      by: ((m.Artist && m.Artist.value) || "").replace(/<[^>]*>/g, "").slice(0, 60), thumb: i.thumburl || i.url, full: i.url,
+      w: i.thumbwidth || i.width, h: i.thumbheight || i.height, link: i.descriptionurl, src: "Wikimedia Commons" };
+  });
+}
+// Wikipedia: foto utama artikel (cocok untuk nama artis / idol)
+async function wikipediaImages(q, page) {
+  const u = new URL("https://en.wikipedia.org/w/api.php");
+  u.search = new URLSearchParams({ action: "query", format: "json", origin: "*", generator: "search", gsrsearch: q, gsrlimit: 20,
+    gsroffset: (page - 1) * 20, prop: "pageimages|info", piprop: "thumbnail|original", pithumbsize: 480, inprop: "url" });
+  const j = await jget(u, "Wikipedia");
+  return Object.values((j.query && j.query.pages) || {}).sort((a, b) => a.index - b.index).filter((x) => x.thumbnail).map((x) => ({
+    id: "w" + x.pageid, title: x.title, by: "", thumb: x.thumbnail.source, full: (x.original && x.original.source) || x.thumbnail.source,
+    w: x.thumbnail.width, h: x.thumbnail.height, link: x.fullurl, src: "Wikipedia" }));
+}
+// Safebooru (Danbooru, aman): gambar anime / karakter / fanart. Tag pakai garis bawah, mis. hatsune_miku
+async function booruImages(q, page) {
+  const tag = q.trim().toLowerCase().replace(/\s+/g, "_");
+  const j = await jget("https://safebooru.donmai.us/posts.json?" + new URLSearchParams({ tags: tag, limit: 30, page }), "Safebooru");
+  return (Array.isArray(j) ? j : []).filter((x) => x.preview_file_url && /^(jpg|jpeg|png|webp)$/.test(x.file_ext)).map((x) => ({
+    id: "b" + x.id, title: ((x.tag_string_character || "").split(" ")[0] || tag).replace(/_/g, " "),
+    by: ((x.tag_string_artist || "").split(" ")[0] || "").replace(/_/g, " "),
+    thumb: x.large_file_url || x.file_url || x.preview_file_url, full: x.file_url || x.large_file_url,
+    w: x.image_width, h: x.image_height, link: "https://safebooru.donmai.us/posts/" + x.id, src: "Safebooru" }));
+}
+// Flickr feed publik (JSONP, tanpa key). Hanya halaman pertama.
+async function flickrImages(q, page) {
+  if (page > 1) return [];
+  const j = await jsonp((cb) => "https://api.flickr.com/services/feeds/photos_public.gne?format=json&jsoncallback=" + cb + "&tagmode=all&tags=" + encodeURIComponent(q.trim().split(/\s+/).join(",")), "Flickr");
+  return ((j && j.items) || []).map((x) => ({
+    id: "f" + x.link, title: x.title || "", by: (x.author || "").replace(/^nobody@flickr.com \("?|"?\)$/g, ""),
+    thumb: x.media.m.replace("_m.", "_c."), full: x.media.m.replace("_m.", "_b."), w: 0, h: 0, link: x.link, src: "Flickr" }));
+}
+async function pixabayImages(q, page) {
+  const j = await jget("https://pixabay.com/api/?" + new URLSearchParams({ key: PIXABAY_API_KEY, q, page, per_page: 30, safesearch: "true" }), "Pixabay");
+  return (j.hits || []).map((x) => ({ id: "x" + x.id, title: x.tags || "", by: x.user || "", thumb: x.webformatURL, full: x.largeImageURL || x.webformatURL,
+    w: x.webformatWidth, h: x.webformatHeight, link: x.pageURL, src: "Pixabay" }));
+}
+// Galeri artikel Wikipedia (semua foto di halaman tokoh), banyak bahasa
+async function wikiGallery(lang, q, page) {
+  if (page > 1) return [];
+  const base = "https://" + lang + ".wikipedia.org/w/api.php", nm = "Wikipedia " + lang.toUpperCase();
+  const s1 = await jget(base + "?" + new URLSearchParams({ action: "query", format: "json", origin: "*", list: "search", srsearch: q, srlimit: 1 }), nm);
+  const title = s1.query && s1.query.search && s1.query.search[0] && s1.query.search[0].title;
+  if (!title) return [];
+  const j = await jget(base + "?" + new URLSearchParams({ action: "query", format: "json", origin: "*", generator: "images", titles: title,
+    gimlimit: 50, prop: "imageinfo", iiprop: "url|size|mime", iiurlwidth: 480 }), nm);
+  return Object.values((j.query && j.query.pages) || {}).filter((x) => x.imageinfo && okImg(x.imageinfo[0].mime) && x.imageinfo[0].width >= 200
+    && !/logo|icon|flag|symbol|signature|map|commons-|wiki|button|\.svg/i.test(x.title)).map((x) => {
+    const i = x.imageinfo[0];
+    return { id: "g" + i.url, title: x.title.replace(/^[^:]+:/, "").replace(/\.\w+$/, "").replace(/_/g, " "), by: title, thumb: i.thumburl || i.url, full: i.url,
+      w: i.thumbwidth || i.width, h: i.thumbheight || i.height, link: i.descriptionurl, src: nm + " galeri" };
+  });
+}
+// Konachan & Yande.re (rating aman): fanart / ilustrasi
+async function konachanImages(q, page) {
+  const j = await jget("https://konachan.net/post.json?" + new URLSearchParams({ tags: tagOf(q) + " rating:safe", limit: 30, page }), "Konachan");
+  return (Array.isArray(j) ? j : []).filter((x) => x.preview_url && x.sample_url).map((x) => ({ id: "k" + x.id, title: q, by: x.author || "",
+    thumb: x.sample_url, full: x.jpeg_url || x.file_url || x.sample_url, w: x.sample_width || x.width, h: x.sample_height || x.height, link: "https://konachan.net/post/show/" + x.id, src: "Konachan" }));
+}
+async function yandereImages(q, page) {
+  const j = await jget("https://yande.re/post.json?" + new URLSearchParams({ tags: tagOf(q) + " rating:s", limit: 30, page }), "Yande.re");
+  return (Array.isArray(j) ? j : []).filter((x) => x.sample_url).map((x) => ({ id: "y" + x.id, title: q, by: x.author || "",
+    thumb: x.sample_url, full: x.jpeg_url || x.file_url || x.sample_url, w: x.sample_width || x.width, h: x.sample_height || x.height, link: "https://yande.re/post/show/" + x.id, src: "Yande.re" }));
+}
+// Wallhaven: wallpaper (SFW)
+async function wallhavenImages(q, page) {
+  const j = await jget("https://wallhaven.cc/api/v1/search?" + new URLSearchParams({ q, page, purity: "100", categories: "111", sorting: "relevance" }), "Wallhaven");
+  return (j.data || []).map((x) => ({ id: "h" + x.id, title: q, by: "", thumb: (x.thumbs && (x.thumbs.large || x.thumbs.small)) || x.path, full: x.path,
+    w: x.dimension_x, h: x.dimension_y, link: x.url, src: "Wallhaven" }));
+}
+// Reddit: foto kiriman fans (subreddit idol / artis)
+async function redditImages(q, page) {
+  if (page > 1) return [];
+  const j = await jget("https://www.reddit.com/search.json?" + new URLSearchParams({ q, limit: 100, sort: "relevance", type: "link", include_over_18: "off" }), "Reddit");
+  const dec = (u) => (u || "").replace(/&amp;/g, "&");
+  return ((j.data && j.data.children) || []).map((c) => c.data).filter((d) => d && !d.over_18 && d.post_hint === "image" && d.preview && d.preview.images && d.preview.images[0]).map((d) => {
+    const im = d.preview.images[0], res = im.resolutions || [], mid = res[Math.min(res.length - 1, 3)] || im.source;
+    return { id: "r" + d.id, title: d.title, by: "r/" + d.subreddit, thumb: dec(mid.url), full: /^https:\/\/i\.redd\.it\//.test(d.url) ? d.url : dec(im.source.url),
+      w: mid.width, h: mid.height, link: "https://www.reddit.com" + d.permalink, src: "Reddit" };
+  });
+}
+// iTunes: sampul album artis (resolusi tinggi)
+async function itunesImages(q, page) {
+  const j = await jget("https://itunes.apple.com/search?" + new URLSearchParams({ term: q, media: "music", entity: "album", limit: 50, offset: (page - 1) * 50 }), "iTunes");
+  return (j.results || []).filter((x) => x.artworkUrl100).map((x) => ({ id: "i" + x.collectionId, title: x.collectionName, by: x.artistName,
+    thumb: x.artworkUrl100.replace("100x100bb", "400x400bb"), full: x.artworkUrl100.replace("100x100bb", "1400x1400bb"), w: 1, h: 1, link: x.collectionViewUrl, src: "iTunes" }));
+}
+// Deezer (JSONP): foto artis + sampul album
+async function deezerImages(q, page) {
+  const idx = (page - 1) * 25, enc = encodeURIComponent(q);
+  const [a, b] = await Promise.all([
+    page > 1 ? { data: [] } : jsonp((cb) => "https://api.deezer.com/search/artist?q=" + enc + "&limit=10&output=jsonp&callback=" + cb, "Deezer"),
+    jsonp((cb) => "https://api.deezer.com/search/album?q=" + enc + "&limit=25&index=" + idx + "&output=jsonp&callback=" + cb, "Deezer"),
+  ]);
+  const out = [];
+  ((a && a.data) || []).forEach((x) => x.picture_xl && out.push({ id: "da" + x.id, title: x.name, by: "Artis", thumb: x.picture_big || x.picture_xl, full: x.picture_xl, w: 1, h: 1, link: x.link, src: "Deezer" }));
+  ((b && b.data) || []).forEach((x) => x.cover_xl && out.push({ id: "db" + x.id, title: x.title, by: x.artist && x.artist.name, thumb: x.cover_big || x.cover_xl, full: x.cover_xl, w: 1, h: 1, link: x.link, src: "Deezer" }));
+  return out;
+}
+// TVMaze: foto aktor / aktris
+async function tvmazeImages(q, page) {
+  if (page > 1) return [];
+  const j = await jget("https://api.tvmaze.com/search/people?q=" + encodeURIComponent(q), "TVMaze");
+  return (Array.isArray(j) ? j : []).filter((x) => x.person && x.person.image).map((x) => ({ id: "t" + x.person.id, title: x.person.name, by: "TVMaze",
+    thumb: x.person.image.medium, full: x.person.image.original, w: 0, h: 0, link: x.person.url, src: "TVMaze" }));
+}
+// Jikan (MyAnimeList): karakter anime, seiyuu, idol
+async function jikanImages(q, page) {
+  const get = (kind) => jget("https://api.jikan.moe/v4/" + kind + "?" + new URLSearchParams({ q, limit: 25, page }), "Jikan");
+  const [c, p] = await Promise.allSettled([get("characters"), get("people")]);
+  const out = [];
+  [c, p].forEach((r) => r.status === "fulfilled" && (r.value.data || []).forEach((x) => {
+    const u = x.images && x.images.jpg && x.images.jpg.image_url;
+    if (u && !/questionmark/.test(u)) out.push({ id: "m" + x.mal_id + (x.name ? "" : "p"), title: x.name, by: "MyAnimeList", thumb: u, full: u, w: 0, h: 0, link: x.url, src: "Jikan" });
+  }));
+  if (!out.length && c.status === "rejected" && p.status === "rejected") throw c.reason;
+  return out;
+}
+// AniList (GraphQL): karakter & staf (seiyuu)
+async function anilistImages(q, page) {
+  const query = "query($q:String,$p:Int){Page(page:$p,perPage:25){characters(search:$q){id name{full} image{large} siteUrl} staff(search:$q){id name{full} image{large} siteUrl}}}";
+  const j = await jget("https://graphql.anilist.co", "AniList", { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify({ query, variables: { q, p: page } }) });
+  const pg = (j.data && j.data.Page) || {}, out = [];
+  (pg.characters || []).concat(pg.staff || []).forEach((x) => x.image && x.image.large && !/default/.test(x.image.large) &&
+    out.push({ id: "an" + x.siteUrl, title: x.name.full, by: "AniList", thumb: x.image.large, full: x.image.large, w: 0, h: 0, link: x.siteUrl, src: "AniList" }));
+  return out;
+}
+// Cadangan terakhir (umum): NASA Image Library
+async function nasaImages(q, page) {
+  const j = await jget("https://images-api.nasa.gov/search?" + new URLSearchParams({ q, media_type: "image", page }), "NASA");
+  return ((j.collection && j.collection.items) || []).filter((x) => x.links && x.links[0] && x.data && x.data[0]).map((x) => ({ id: "n" + x.data[0].nasa_id,
+    title: x.data[0].title, by: x.data[0].photographer || x.data[0].center || "", thumb: x.links[0].href, full: x.links[0].href.replace("~thumb", "~large"),
+    w: 0, h: 0, link: "https://images.nasa.gov/details/" + x.data[0].nasa_id, src: "NASA" }));
+}
+// Semua sumber jalan bersamaan; yang gagal dilewati, yang berhasil digabung selang-seling.
+// Sumber umum (tier 2) baru dipakai kalau hasil tier 1 sedikit.
+async function runJobs(jobs) {
+  const settled = await Promise.allSettled(jobs);
+  const lists = [], errors = [];
+  settled.forEach((r) => {
+    if (r.status === "fulfilled") lists.push(r.value);
+    else errors.push(r.reason && r.reason.message ? r.reason.message : "Gagal memuat");
+  });
+  return { lists, errors };
+}
+async function pinFetch(q, page) {
+  const jobs = [];
+  if (q) {
+    jobs.push(commonsImages(q, page), wikipediaImages(q, page), booruImages(q, page), flickrImages(q, page), redditImages(q, page),
+      konachanImages(q, page), yandereImages(q, page), wallhavenImages(q, page), itunesImages(q, page), deezerImages(q, page),
+      tvmazeImages(q, page), jikanImages(q, page), anilistImages(q, page));
+    ["en", "id", "ja", "ko"].forEach((l) => jobs.push(wikiGallery(l, q, page)));
+  }
+  jobs.push(openverseImages(q || "aesthetic", page));
+  if (PEXELS_API_KEY) jobs.push(pexelsImages(q, page));
+  if (UNSPLASH_ACCESS_KEY) jobs.push(unsplashImages(q, page));
+  if (PIXABAY_API_KEY) jobs.push(pixabayImages(q || "aesthetic", page));
+  let { lists, errors } = await runJobs(jobs);
+  if (q && lists.reduce((n, l) => n + l.length, 0) < 15) {
+    const t2 = await runJobs([nasaImages(q, page)]);
+    lists = lists.concat(t2.lists); errors = errors.concat(t2.errors);
+  }
+  const items = [];
+  const max = Math.max(0, ...lists.map((l) => l.length));
+  for (let i = 0; i < max; i++) lists.forEach((l) => { if (l[i]) items.push(l[i]); });
+  return { items, errors };
+}
+function addPins(list) {
+  list.forEach((p) => { if (p.thumb && !pin.ids.has(p.id)) { pin.ids.add(p.id); pin.items.push(p); } });
+}
+function pinHtml(p, i) {
+  const ar = p.w && p.h ? ' style="aspect-ratio:' + p.w + "/" + p.h + '"' : "";
+  return '<div class="pin" data-i="' + i + '" style="animation-delay:' + Math.min(i % 20, 12) * 30 + 'ms">' +
+    '<img src="' + esc(p.thumb) + '" data-f="' + esc(p.full) + '" alt="' + esc(p.title) + '" loading="lazy"' + ar + ' onerror="pinImgErr(this)">' +
+    '<div class="cap">' + esc(p.title) + (p.src ? " · " + esc(p.src) : "") + "</div></div>";
+}
+window.pinImgErr = function (im) {
+  if (im.dataset.f) { const f = im.dataset.f; im.dataset.f = ""; im.src = f; }
+  else if (im.parentNode) im.parentNode.remove();
+};
+function renderPins() {
+  let html = "<h2>" + esc(pin.q ? "Foto: " + pin.q : "Inspirasi") + "</h2>";
+  html += '<div class="chips">' + PIN_TAGS.map((t) => '<button class="chip" data-t="' + esc(t) + '">' + esc(t) + "</button>").join("") +
+    '<a class="chip red" target="_blank" rel="noopener" href="https://www.pinterest.com/search/pins/?q=' + encodeURIComponent(pin.q || "aesthetic") + '">Buka di Pinterest</a></div>';
+  if (pin.items.length) html += '<div class="srcnote">' + pin.items.length + ' foto dari ' + new Set(pin.items.map((p) => p.src)).size + ' sumber</div>';
+  if (!pin.items.length) {
+    html += '<div class="status">' + (pin.errors.length
+      ? "Foto belum bisa dimuat. Periksa koneksi internet kamu.<br><small>" + pin.errors.map(esc).join("<br>") + "</small>"
+      : "Tidak ada foto yang cocok. Coba nama lain, nama lengkap, atau pakai bahasa Inggris / nama romaji (untuk anime pakai tag, mis. hatsune miku).") + "</div>";
+  } else {
+    html += '<div class="masonry" id="masonry">' + pin.items.map(pinHtml).join("") + "</div>";
+    if (!pin.end) html += '<div class="morewrap"><button class="vbtn ghost" id="pinMore">Muat lebih banyak</button></div>';
+  }
+  content.innerHTML = html;
+  content.scrollTop = 0;
+}
+async function showPins(q) {
+  const tk = ++pin.token;
+  Object.assign(pin, { q, page: 1, items: [], ids: new Set(), end: false, busy: true, errors: [] });
+  setLoading();
+  const r = await pinFetch(q, 1);
+  if (tk !== pin.token) return;
+  addPins(r.items);
+  pin.errors = r.errors;
+  if (!pin.items.length) pin.end = true;
+  pin.busy = false;
+  if (view === "pin") renderPins();
+}
+async function morePins() {
+  if (pin.busy || pin.end) return;
+  pin.busy = true;
+  const tk = pin.token, btn = $("pinMore");
+  if (btn) { btn.disabled = true; btn.textContent = "Memuat..."; }
+  const r = await pinFetch(pin.q, pin.page + 1);
+  if (tk !== pin.token) return;
+  pin.page++;
+  const before = pin.items.length;
+  addPins(r.items);
+  if (pin.items.length === before) pin.end = true;
+  pin.busy = false;
+  const m = $("masonry");
+  if (view === "pin" && m) m.insertAdjacentHTML("beforeend", pin.items.slice(before).map((p, k) => pinHtml(p, before + k)).join(""));
+  const b = $("pinMore");
+  if (b) { if (pin.end) b.parentNode.remove(); else { b.disabled = false; b.textContent = "Muat lebih banyak"; } }
+}
+content.addEventListener("click", (e) => {
+  const p = e.target.closest(".pin");
+  if (p) { openPin(+p.dataset.i); return; }
+  const c = e.target.closest(".chip[data-t]");
+  if (c) { $("q").value = c.dataset.t; showPins(c.dataset.t); return; }
+  if (e.target.closest("#pinMore")) morePins();
+});
+
+// ---------- Penampil foto ----------
+let lbCur = null;
+function openPin(i) {
+  const p = pin.items[i];
+  if (!p) return;
+  lbCur = p;
+  const im = $("lbImg");
+  im.src = p.thumb;
+  const f = new Image();
+  f.onload = () => { if (lbCur === p) im.src = p.full; };
+  f.src = p.full;
+  $("lbT").textContent = p.title || "Tanpa judul";
+  $("lbS").textContent = [p.by ? "Foto: " + p.by : "", p.src ? "via " + p.src : ""].filter(Boolean).join(" · ");
+  $("lbSrc").href = p.link || p.full;
+  $("lbPin").href = "https://www.pinterest.com/search/pins/?q=" + encodeURIComponent(p.title || pin.q || "aesthetic");
+  $("lb").classList.add("open");
+  $("lb").setAttribute("aria-hidden", "false");
+}
+function closePin() {
+  lbCur = null;
+  $("lb").classList.remove("open");
+  $("lb").setAttribute("aria-hidden", "true");
+}
+$("lbClose").onclick = closePin;
+$("lb").addEventListener("click", (e) => { if (e.target === $("lb")) closePin(); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") closePin(); });
 
 
 // ================= Layar Sedang Diputar =================
